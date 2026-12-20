@@ -1,0 +1,8 @@
+^bench$
+^tools$
+^CLEANROOM[.]md$
+^CITATION[.]cff$
+^README[.]md$
+^LICENSE$
+^[.]github$
+^tests/testthat/fixtures/sessionInfo[.]txt$

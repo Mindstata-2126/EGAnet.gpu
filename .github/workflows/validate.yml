@@ -1,0 +1,23 @@
+name: Validate EGAnet.gpu
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      EGANET_GPU_SKIP_CUDA: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+      - run: Rscript -e 'if (!torch::torch_is_installed()) torch::install_torch()'
+      - run: R CMD INSTALL .
+      - run: Rscript tools/check-local.R

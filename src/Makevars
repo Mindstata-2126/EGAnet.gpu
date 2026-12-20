@@ -1,0 +1,4 @@
+# -ffp-contract=off: no fused multiply-adds except the explicit ones of the
+# SIMD exp/log (egk_vmath.h); results must be bitwise equal to the scalar path.
+PKG_CFLAGS = $(SHLIB_OPENMP_CFLAGS) -ffp-contract=off
+PKG_LIBS = $(SHLIB_OPENMP_CFLAGS) $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS) -ldl -lpthread

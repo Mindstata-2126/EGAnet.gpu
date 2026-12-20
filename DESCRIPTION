@@ -1,0 +1,35 @@
+Package: EGAnet.gpu
+Type: Package
+Title: GPU-Accelerated Exploratory Graph Analysis, Drop-in for 'EGAnet'
+Version: 0.3.0.9000
+Authors@R: c(
+    person("Mindstrata Group", role = c("aut", "cre"), email = "24375347+kocmocgim@users.noreply.github.com"),
+    person("Hudson", "Golino", role = "ctb", comment = "Author of the 'EGAnet' code ported here"),
+    person("Alexander", "Christensen", role = "ctb", comment = "Author of the 'EGAnet' code ported here"),
+    person("Alexander", "Robitzsch", role = "ctb", comment = "Drezner-Wesolowsky implementation in 'EGAnet' (from 'pbv')"),
+    person("Pascal", "Pons", role = "ctb", comment = "Original walktrap code (via 'igraph')"))
+Description: Runs the Exploratory Graph Analysis chain of 'EGAnet' 2.4
+    (polychoric/Pearson correlations, EBIC-selected graphical lasso, Walktrap
+    community detection, unidimensionality check, bootstrap EGA, item and
+    dimension stability, Unique Variable Analysis) on an NVIDIA GPU through
+    'torch' and run-time compiled CUDA kernels, or on the CPU.
+    Numerical kernels are ports of the reference implementations ('EGAnet'
+    polychoric code, 'igraph' walktrap) executed in double precision; the
+    graphical lasso is an independent implementation of the block coordinate
+    descent algorithm of Friedman, Hastie and Tibshirani (2008)
+    <doi:10.1093/biostatistics/kxm045>, run to convergence, with 'EGAnet''s
+    EBIC selection. Functions keep the 'EGAnet' argument names, defaults and
+    return classes, so users switch by changing one function name. No CUDA
+    toolkit is required: the NVRTC compiler bundled with 'libtorch' is used.
+License: AGPL (>= 3)
+Copyright: See the file inst/COPYRIGHTS.
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: EGAnet (>= 2.4.0), torch (>= 0.13.0), igraph (>= 1.3.0), Matrix, parallel, stats
+Suggests: testthat (>= 3.0.0), glasso, psych, mvtnorm, MASS
+SystemRequirements: Optional NVIDIA GPU with a driver supporting the CUDA
+    version of the installed 'libtorch' (CUDA kernels are compiled at run time
+    by NVRTC shipped with 'libtorch'; no CUDA toolkit needed).
+Config/testthat/edition: 3
+NeedsCompilation: yes
+Config/roxygen2/version: 8.1.1

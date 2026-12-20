@@ -1,0 +1,7 @@
+*.o
+*.so
+*.dll
+.Rhistory
+.RData
+bench/local/
+tests/testthat/fixtures/sessionInfo.txt
