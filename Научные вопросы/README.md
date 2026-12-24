@@ -43,3 +43,7 @@ Keep question IDs stable. Append a dated entry under the relevant question with 
 ## Q06 · How many repeated analyses justify GPU startup costs?
 
 **Evidence, December 24.** The [co-assignment experiment](../bench/coassignment/README.md) found a crossover between 200 and 300 items at 10,000 synthetic partitions. The GPU saved about 36 ms on a 1,000-item matrix. Next measure total session time including first compilation, and compare sparse and dense approaches on realistic partitions. Repeat on other devices before suggesting an automatic threshold.
+
+## When can a regularization path be shared across EBIC penalties?
+
+The [binary experiment](../bench/full160/README.md) checks equality of solver inputs before reuse. Can we reproduce the same selected models on independent questionnaires near EBIC ties? Record the gap between the two best scores, solver inputs, graph equality and partition changes across compiler builds. Vary sample size and sparsity independently. Repeated timings on one seed cannot estimate the probability of disagreement.
