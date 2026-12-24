@@ -1,0 +1,97 @@
+--- a/batch.c
++++ b/batch.c
+@@ -24,25 +24,37 @@
+     Rf_error("Unsupported dimensions or thread count");
+ 
+   int *data = INTEGER(r_data);
+-  int binary = rows <= 1024; 
++  int binary = rows <= 1024, invalid = 0, constant = 0;
+   R_xlen_t stride = (R_xlen_t) rows * cols;
+-  for (R_xlen_t j = 0; j < XLENGTH(r_data); j += rows) {
+-    int varied = 0;
++  SEXP raw_data = PROTECT(allocVector(RAWSXP, XLENGTH(r_data)));
++  Rbyte *values = RAW(raw_data);
++  R_xlen_t count = XLENGTH(r_data) / rows;
++#ifdef _OPENMP
++#pragma omp parallel for num_threads(threads) schedule(static) if(count*rows >= 65536) reduction(&:binary) reduction(|:invalid,constant)
++#endif
++  for (R_xlen_t col = 0; col < count; col++) {
++    R_xlen_t j = col * rows;
++    int varied = 0, ordinal = 0, bad = 0;
+     for (int i = 0; i < rows; i++) {
+-      int x = data[j + i];
+-      binary &= (x == 1 || x == 2);
+-      if (x < 0 || x >= CUT) Rf_error("Expected complete ordinal data in 0..10");
++      int x = data[j+i];
++      ordinal |= ((unsigned)x - 1u) > 1u;
++      bad |= (unsigned)x >= CUT;
+       varied |= x != data[j];
++      values[j+i] = (Rbyte)x;
+     }
+-    if (!varied) Rf_error("Constant item");
++    binary &= !ordinal;
++    constant |= !varied;
++    invalid |= bad;
++  }
++  if (invalid || constant) {
++    UNPROTECT(1);
++    Rf_error("Expected nonconstant complete ordinal items in 0..10");
+   }
+-
+-  SEXP raw_data = PROTECT(coerceVector(r_data, RAWSXP));
+-  const Rbyte *values = RAW(raw_data);
+   SEXP result = PROTECT(alloc3DArray(REALSXP, cols, cols, batch));
+   double *out = REAL(result);
+   Entry *cache = NULL; uint64_t *bits = NULL; int words=(rows-1)/64+1;
+-  if(binary){cache=(Entry*)R_alloc(threads*SLOTS,sizeof(Entry)); memset(cache,0,threads*SLOTS*sizeof(Entry)); bits=(uint64_t*)R_alloc(threads*cols*words,sizeof(uint64_t));}
++  if(binary){cache=(Entry*)R_alloc(threads*SLOTS,sizeof(Entry)); bits=(uint64_t*)R_alloc(threads*cols*words,sizeof(uint64_t));}
++  int initialized[16] = {0};
+   for (int start = 0; start < batch; ) {
+     R_CheckUserInterrupt();
+     int end = batch - start > 64 ? start + 64 : batch;
+@@ -54,6 +66,7 @@
+ #ifdef _OPENMP
+         t=omp_get_thread_num();
+ #endif
++        if (!initialized[t]) { memset(cache+t*SLOTS,0,SLOTS*sizeof(Entry)); initialized[t]=1; }
+         binary_matrix(values+stride*b,rows,cols,out+(R_xlen_t)b*cols*cols,cache+t*SLOTS,bits+t*cols*words);continue;}
+       polychoric_correlation_matrix(values + stride * b, rows, cols, 0, 0.0,
+                                     out + (R_xlen_t) b * cols * cols);
+--- a/binary.h
++++ b/binary.h
+@@ -7,6 +7,23 @@
+                          const double*, const double*, const bool*);
+ typedef struct { uint64_t key; double value; } Entry;
+ enum { SLOTS = 32768 };
++#if defined(__AVX2__)
++#include <immintrin.h>
++#endif
++static inline uint64_t pack_word(const Rbyte *x, int size)
++{
++  uint64_t mask=0;
++  int j=0;
++#if defined(__AVX2__)
++  const __m256i two=_mm256_set1_epi8(2);
++  for (; j+32<=size; j+=32) {
++    __m256i v=_mm256_loadu_si256((const __m256i *)(x+j));
++    mask |= (uint64_t)(uint32_t)_mm256_movemask_epi8(_mm256_cmpeq_epi8(v,two)) << j;
++  }
++#endif
++  for (; j<size; j++) mask |= (uint64_t)(x[j]-1) << j;
++  return mask;
++}
+ 
+ // For complete 1/2 data and fixed n, three counts identify the ordered table.
+ // Reuse only exact matches within this call. A collision causes recomputation.
+@@ -20,9 +37,8 @@
+   for (int i=0; i<p; i++) {
+     int count=0;
+     for (int w=0; w<words; w++) {
+-      uint64_t mask=0;
+-      for (int j=0; j<64 && 64*w+j<n; j++)
+-        mask |= (uint64_t)(x[i*n+64*w+j]-1) << j;
++      int size = n-64*w;
++      uint64_t mask=pack_word(x+i*n+64*w,size<64 ? size : 64);
+       bits[i*words+w]=mask;
+       count += __builtin_popcountll(mask);
+     }

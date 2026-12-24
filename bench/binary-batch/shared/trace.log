@@ -1,0 +1,22 @@
+EGAnet-1 different partitions  dimension differences 0 
+CPU-16 different partitions 378 dimension differences 0 
+ [1] 1 2 3 1 2 3 1 1 3 1 2 3
+ [1] 1 2 3 1 2 3 1 1 1 1 2 3
+CUDA different partitions 378 dimension differences 0 
+ [1] 1 2 3 1 2 3 1 1 3 1 2 3
+ [1] 1 2 3 1 2 3 1 1 1 1 2 3
+C16 different partitions 45 dimension differences 1 
+ [1] 1 1 2 3 1 4 3 2 4 3 1 4
+ [1] 1 2 2 1 2 3 1 2 3 1 2 3
+accelerated CPU vs C16 FALSE 
+ [1] "summary.table" "frequency"     "stability"     "bootGraphs"   
+ [5] "bootCorrs"     "boot.wc"       "boot.ndim"     "TEFI"         
+ [9] "EGA"           "EGA.type"      "type"          "iter"         
+EGAnet-1 bootCorrs 12 12 1000 12 12 1000 max 0 
+EGAnet-1 bootGraphs 12 12 1000 12 12 1000 max 0 
+CPU-16 bootCorrs 12 12 1000 12 12 1000 max 3.651771e-06 
+CPU-16 bootGraphs 12 12 1000 12 12 1000 max 0.01656391 
+CUDA bootCorrs 12 12 1000 12 12 1000 max 3.651771e-06 
+CUDA bootGraphs 12 12 1000 12 12 1000 max 0.01656391 
+C16 bootCorrs 12 12 1000 12 12 1000 max 0 
+C16 bootGraphs 12 12 1000 12 12 1000 max 0.009030047 

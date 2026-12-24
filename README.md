@@ -4,7 +4,17 @@
 
 [Try the package](#try-it) · [Run the C experiment](bench/binary-batch/README.md) · [Research questions](Научные%20вопросы/README.md)
 
-## Can we reuse identical tables?
+## New experiment · Shared reuse across threads
+
+For a batch of binary questionnaires, many item pairs produce identical contingency tables. Sharing previously computed estimates across threads reduced the correlation stage from **17.92 ms to 3.02 ms** in an interleaved comparison with the earlier C wrapper. A repeat measured 16.45 ms and 2.97 ms. Both runs used 160 resamples of 100 respondents answering 100 binary items.
+
+In the six-way benchmark, the new wrapper took **2.89 ms** versus 105.57 ms with 16 EGAnet workers and 724.41 ms in a sequential R loop. All 792,000 coefficients matched. These figures apply only to the correlation step. **They do not imply an equivalent speedup for bootEGA.**
+
+A separate 12-item binary test exposed an important limit. All correlation matrices matched, yet one of 1,000 resamples yielded three dimensions instead of four. The discrepancy also occurred before the optimization. The experimental code remains separate from the package default.
+
+[Reproduce the new results](bench/binary-batch/shared/README.md) · [Inspect replicate 45](bench/binary-batch/shared/trace.log)
+
+## First experiment with a per-thread table
 
 In 160 bootstrap samples of a synthetic questionnaire with 100 respondents and 100 binary items, **792,000 pairs of responses produced just 25,678 distinct ordered contingency tables**. With a fixed sample size and coding, those counts determine the tetrachoric estimate. A new C wrapper checks the counts before calling the [December 24 EGAnet estimator](https://github.com/hfgolino/EGAnet/commit/bce5f9a2c8c537f6d0792db62b4cf856daa275b6). It reuses exact matches within a batch.
 

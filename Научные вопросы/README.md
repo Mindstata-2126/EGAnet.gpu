@@ -29,3 +29,9 @@ Test rare responses, empty cells, constant items and near-perfect correlations s
 ## Adding evidence
 
 Keep question IDs stable. Append a dated entry under the relevant question with the reference commit, data generator and seed, comparison, result, limitation and a relative link to the script and raw measurements. Distinguish exploratory results from independent replications. Never include participant records.
+
+## Evidence update · 2026-12-24
+
+**Q01.** [Replicate 45](../bench/binary-batch/shared/trace.log) is a counterexample to inferring partition equivalence from coefficient equality. For the same synthetic 12-item dataset, seed 1 and 1,000 resamples, C16 gave identical correlations but different estimated networks and a 4-to-3 dimension change in replicate 45. The old and new wrappers gave the same trace. Test the regularization path, model selection and community algorithm separately before assigning cause. CPU and CUDA in the existing package instead differed at replicate 378, with unchanged dimension count.
+
+**Q02–Q03.** [Shared-table results](../bench/binary-batch/shared/README.md). The gain is large in a binary batch, but the full bootstrap does not favor replacing the default. Next vary prevalence and independent sample size, and measure cache occupancy and eviction pressure. Include a no-reuse control and report the CPU/GPU crossover separately for each computational stage.

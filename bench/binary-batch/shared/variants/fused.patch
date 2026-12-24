@@ -1,0 +1,45 @@
+--- a/batch.c
++++ b/batch.c
+@@ -24,21 +24,32 @@
+     Rf_error("Unsupported dimensions or thread count");
+ 
+   int *data = INTEGER(r_data);
+-  int binary = rows <= 1024; 
++  int binary = rows <= 1024, invalid = 0, constant = 0;
+   R_xlen_t stride = (R_xlen_t) rows * cols;
+-  for (R_xlen_t j = 0; j < XLENGTH(r_data); j += rows) {
+-    int varied = 0;
++  SEXP raw_data = PROTECT(allocVector(RAWSXP, XLENGTH(r_data)));
++  Rbyte *values = RAW(raw_data);
++  R_xlen_t count = XLENGTH(r_data) / rows;
++#ifdef _OPENMP
++#pragma omp parallel for num_threads(threads) schedule(static) if(count*rows >= 65536) reduction(&:binary) reduction(|:invalid,constant)
++#endif
++  for (R_xlen_t col = 0; col < count; col++) {
++    R_xlen_t j = col * rows;
++    int varied = 0, ordinal = 0, bad = 0;
+     for (int i = 0; i < rows; i++) {
+-      int x = data[j + i];
+-      binary &= (x == 1 || x == 2);
+-      if (x < 0 || x >= CUT) Rf_error("Expected complete ordinal data in 0..10");
++      int x = data[j+i];
++      ordinal |= ((unsigned)x - 1u) > 1u;
++      bad |= (unsigned)x >= CUT;
+       varied |= x != data[j];
++      values[j+i] = (Rbyte)x;
+     }
+-    if (!varied) Rf_error("Constant item");
++    binary &= !ordinal;
++    constant |= !varied;
++    invalid |= bad;
++  }
++  if (invalid || constant) {
++    UNPROTECT(1);
++    Rf_error("Expected nonconstant complete ordinal items in 0..10");
+   }
+-
+-  SEXP raw_data = PROTECT(coerceVector(r_data, RAWSXP));
+-  const Rbyte *values = RAW(raw_data);
+   SEXP result = PROTECT(alloc3DArray(REALSXP, cols, cols, batch));
+   double *out = REAL(result);
+   Entry *cache = NULL; uint64_t *bits = NULL; int words=(rows-1)/64+1;
