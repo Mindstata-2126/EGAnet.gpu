@@ -8,7 +8,7 @@ wto_gpu(
   network,
   signed = TRUE,
   diagonal.zero = TRUE,
-  device = getOption("EGAnet.gpu.device", "cuda")
+  device = getOption("EGA.optimization.device", "cuda")
 )
 }
 \arguments{

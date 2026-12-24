@@ -7,7 +7,7 @@
 walktrap_gpu(
   network,
   steps = 4,
-  device = getOption("EGAnet.gpu.device", "cuda"),
+  device = getOption("EGA.optimization.device", "cuda"),
   ncores = 1L
 )
 }

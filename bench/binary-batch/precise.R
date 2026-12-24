@@ -1,5 +1,5 @@
 # Run from fast/ against EGAnet bce5f9a and the released companion.
-library(EGAnet.gpu)
+library(EGA.optimization)
 source("api.R")
 set.seed(307)
 N=100L;p=100L;B=160L
@@ -28,7 +28,7 @@ for(m in c("cpu","cuda")){
  f=function() polychoric_gpu(A,device=m,ncores=16,precise=TRUE,tol=1e-10)
  invisible(f());tt=numeric(8)
  for(i in seq_along(tt)){
- invisible(gc());start=EGAnet.gpu:::.st_now();x=f();tt[i]=EGAnet.gpu:::.st_now()-start
+ invisible(gc());start=EGA.optimization:::.st_now();x=f();tt[i]=EGA.optimization:::.st_now()-start
  }
  y=flat(x);stopifnot(all(is.finite(y)))
  cat(m,"precise median",median(tt),"mean error",mean(abs(y-truth)),"max",max(abs(y-truth)),"ratio",max(abs(y-truth)/sdPair),"\n")

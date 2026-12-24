@@ -4,12 +4,12 @@
   # Access to EGAnet internals that define the reference semantics.
   f <- get0(name, envir = asNamespace("EGAnet"), inherits = FALSE)
   if (is.null(f)) {
-    stop("EGAnet internal '", name, "' not found; EGAnet.gpu requires EGAnet >= 2.4.0", call. = FALSE)
+    stop("EGAnet internal '", name, "' not found; EGA.optimization requires EGAnet >= 2.4.0", call. = FALSE)
   }
   f
 }
 
-# Mode for continuous data on the CPU (option EGAnet.gpu.continuous):
+# Mode for continuous data on the CPU (option EGA.optimization.continuous):
 #   "torch" (default): Pearson correlations and parametric bootstrap samples by
 #     torch matrix products, as in previous versions;
 #   "egnet": EGAnet's own R code replicate by replicate (MASS_mvrnorm_quick,
@@ -19,7 +19,7 @@
 #     versions of this package.
 .egnet_dense <- function(device, rng = "EGAnet") {
   device == "cpu" && rng == "EGAnet" &&
-    identical(match.arg(getOption("EGAnet.gpu.continuous", "torch"), c("torch", "egnet")), "egnet")
+    identical(match.arg(getOption("EGA.optimization.continuous", "torch"), c("torch", "egnet")), "egnet")
 }
 
 # Number of distinct non-missing values per column for an N x p x B array
@@ -30,7 +30,7 @@
   .Call(egk_cpu_categories, .dbl(X), as.integer(d[1]), as.integer(d[2]), as.integer(d[3]), .omp_threads())
 }
 
-.omp_threads <- function() as.integer(getOption("EGAnet.gpu.threads", max(1L, parallel::detectCores())))
+.omp_threads <- function() as.integer(getOption("EGA.optimization.threads", max(1L, parallel::detectCores())))
 
 # Resampling bootstrap kept as (original data, row indices) -------------------
 # Replicate b is X0[idx[, b], ]; it is materialised only when a replicate needs
@@ -213,7 +213,7 @@
     }
   }
   # continuous replicates without missing values -> torch Pearson (or, with
-  # option EGAnet.gpu.continuous = "egnet", EGAnet's own code below)
+  # option EGA.optimization.continuous = "egnet", EGAnet's own code below)
   idx2 <- if (dense_egnet) integer() else which(all_cont & !has_na & !zero_sd)
   if (length(idx2)) R <- put(R, idx2, .pearson_batch(.rs_sub(X, idx2), device))
   # everything else -> EGAnet on the CPU (exact reference path)

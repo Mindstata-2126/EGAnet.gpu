@@ -17,4 +17,5 @@ importFrom(EGAnet,
   dimensionStability,
   itemStability
 )
-useDynLib(EGAnet.gpu, .registration = TRUE, .fixes = "")
+useDynLib(EGA.optimization, .registration = TRUE, .fixes = "")
+export(coassignment)

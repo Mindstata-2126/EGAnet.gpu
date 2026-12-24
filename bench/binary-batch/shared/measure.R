@@ -17,7 +17,7 @@ for(seed in c(307,441))for(s in list(c(100,100,160,2),c(300,12,1000,5),c(300,40,
  ref=impl[[1]](x,16)
  for(f in impl) stopifnot(identical(f(x,16),ref))
  for(i in seq_len(10))for(j in ((seq_along(args)+i-2)%%length(args)+1)){
-  invisible(gc());a=EGAnet.gpu:::.st_now();r=impl[[j]](x,16);t=EGAnet.gpu:::.st_now()-a
+  invisible(gc());a=EGA.optimization:::.st_now();r=impl[[j]](x,16);t=EGA.optimization:::.st_now()-a
   stopifnot(identical(r,ref))
   cat(seed,s,i,args[j],t,"\n")
  }

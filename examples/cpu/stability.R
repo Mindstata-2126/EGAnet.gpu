@@ -1,5 +1,5 @@
 # Run from the repository root. No CUDA runtime is needed for this example.
-suppressPackageStartupMessages(library(EGAnet.gpu))
+suppressPackageStartupMessages(library(EGA.optimization))
 X <- readRDS("tests/testthat/fixtures/data.rds")$data$four
 B <- as.integer(Sys.getenv("EGA_REPS", "1000"))
 stopifnot(B >= 20L)

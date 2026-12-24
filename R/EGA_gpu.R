@@ -39,7 +39,7 @@
 #'       solution of the graphical-lasso problem: stop when the largest
 #'       absolute change of the covariance estimate over a sweep is below
 #'       \code{thr} if given, otherwise
-#'       \code{getOption("EGAnet.gpu.glasso.tol", 1e-13)}. Independent of the
+#'       \code{getOption("EGA.optimization.glasso.tol", 1e-13)}. Independent of the
 #'       iteration path; typically 2--4 times slower.}
 #'   }
 #'   A user-supplied \code{thr} is used as given in both modes (looser or
@@ -63,7 +63,7 @@ EGA_gpu <- function(
     algorithm = c("leiden", "louvain", "walktrap"),
     uni.method = c("expand", "LE", "louvain"),
     plot.EGA = TRUE, verbose = FALSE, ...,
-    device = getOption("EGAnet.gpu.device", "cuda"), seed = NULL,
+    device = getOption("EGA.optimization.device", "cuda"), seed = NULL,
     precision = c("egnet", "converged")
 ) {
   precision <- match.arg(precision)

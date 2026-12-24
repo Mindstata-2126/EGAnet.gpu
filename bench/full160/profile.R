@@ -1,9 +1,9 @@
 # Run in a fresh R process. Inclusive stage timing with no CPU overlap.
-library(EGAnet.gpu)
+library(EGA.optimization)
 source("input.R")
 stopifnot(isTRUE(gpu_info()$kernels))
-options(EGAnet.gpu.overlap=FALSE)
-ns <- asNamespace("EGAnet.gpu")
+options(EGA.optimization.overlap=FALSE)
+ns <- asNamespace("EGA.optimization")
 clock <- get(".st_now",ns)
 stages <- c(".generate_bootstrap",".correlate_batch",".ebicglasso_batch",".communities_batch",".unidimensional_batch")
 observe <- function(name,fn){
@@ -14,7 +14,7 @@ observe <- function(name,fn){
    fn(...)
  }
 }
-for(name in stages) assignInNamespace(name,observe(name,get(name,ns)),ns="EGAnet.gpu")
+for(name in stages) assignInNamespace(name,observe(name,get(name,ns)),ns="EGA.optimization")
 for(device in c("cpu","cuda")){
  for(size in c(20L,B)){
   totals=setNames(numeric(length(stages)),stages)

@@ -12,11 +12,11 @@
 # initial share of the work); it can change speed, never results.
 #
 # Options:
-#   EGAnet.gpu.split = "auto" (default: cost model), "never" (CPU only),
+#   EGA.optimization.split = "auto" (default: cost model), "never" (CPU only),
 #     "always" (use the GPU whenever it is usable);
-#   EGAnet.gpu.dispatch_file: calibration file (default in the user cache dir).
+#   EGA.optimization.dispatch_file: calibration file (default in the user cache dir).
 
-.split_option <- function() match.arg(getOption("EGAnet.gpu.split", "auto"), c("auto", "never", "always"))
+.split_option <- function() match.arg(getOption("EGA.optimization.split", "auto"), c("auto", "never", "always"))
 
 # Set the "auto" flag for the duration of the calling function
 .enter_auto <- function(envir) {
@@ -47,13 +47,13 @@
        gpu = if (is.null(gi)) NA_character_ else gi$name,
        cc = if (is.null(gi)) NA_character_ else paste(gi$cc, collapse = "."),
        fp64_ratio = if (is.null(gi)) NA_integer_ else gi$fp32_fp64_ratio,
-       pkg = as.character(utils::packageVersion("EGAnet.gpu")))
+       pkg = as.character(utils::packageVersion("EGA.optimization")))
 }
 
 .dispatch_file <- function() {
-  f <- getOption("EGAnet.gpu.dispatch_file", NULL)
+  f <- getOption("EGA.optimization.dispatch_file", NULL)
   if (!is.null(f)) return(f)
-  file.path(tools::R_user_dir("EGAnet.gpu", "cache"), paste0("dispatch-", Sys.info()[["nodename"]], ".rds"))
+  file.path(tools::R_user_dir("EGA.optimization", "cache"), paste0("dispatch-", Sys.info()[["nodename"]], ".rds"))
 }
 
 # Calibration data: per-task throughputs (tasks / s) of each device, at two
@@ -126,7 +126,7 @@
   tab <- if (file.exists(f)) tryCatch(readRDS(f), error = function(e) NULL) else NULL
   k <- c("host", "threads", "isa", "pkg")
   now <- list(host = Sys.info()[["nodename"]], threads = .omp_threads(), isa = .cpu_isa_name(),
-              pkg = as.character(utils::packageVersion("EGAnet.gpu")))
+              pkg = as.character(utils::packageVersion("EGA.optimization")))
   if (is.null(tab) || !identical(tab$key[k], now[k])) return(NULL)
   .egpu_state$dispatch_cached <- tab
   tab
@@ -157,7 +157,7 @@
   if (!isTRUE(.egpu_state$auto) || work < 1) return(cpu_only)
   sp <- .split_option()
   if (sp == "never") return(cpu_only)
-  min_s <- getOption("EGAnet.gpu.split_min_seconds", 0.25)
+  min_s <- getOption("EGA.optimization.split_min_seconds", 0.25)
   st <- if (stage == "poly") "poly" else "gl"
   worth <- function(tab) {
     rc <- .rate_at(tab, paste0(st, "_cpu"), size, stage)
@@ -170,7 +170,7 @@
     # GPU not started yet in this session: worth it only for long batches ...
     cached <- .dispatch_cached()
     est <- if (is.null(cached)) work / .cpu_prior(stage, size) else worth(cached)$t_cpu
-    if (est < getOption("EGAnet.gpu.split_cold_seconds", 3)) return(cpu_only)
+    if (est < getOption("EGA.optimization.split_cold_seconds", 3)) return(cpu_only)
     # ... and not when this machine's calibration says the GPU does not help
     if (!is.null(cached) && !worth(cached)$ok) return(cpu_only)
   }

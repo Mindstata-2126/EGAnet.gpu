@@ -4,7 +4,7 @@ The new experimental C wrapper shares one table of completed results across all 
 
 ## Benchmark on December 24, 2026
 
-Same machine, reference and warm protocol as the [earlier experiment](../README.md). The comparison uses R 4.3.3, GCC 13.3, EGAnet bce5f9a, EGAnet.gpu 0.3.0.9000, Ryzen 9 9950X and RTX 5080. We fixed seed 307 and rotated the timing order for eight rounds. The reference runs before the first comparison. All 792,000 pair estimates in every C16 call matched the upstream solver exactly. Initialization of the process pool and CUDA is excluded.
+Same machine, reference and warm protocol as the [earlier experiment](../README.md). The comparison uses R 4.3.3, GCC 13.3, EGAnet bce5f9a, EGA.optimization 0.3.0.9000, Ryzen 9 9950X and RTX 5080. We fixed seed 307 and rotated the timing order for eight rounds. The reference runs before the first comparison. All 792,000 pair estimates in every C16 call matched the upstream solver exactly. Initialization of the process pool and CUDA is excluded.
 
 | Method | Median ms |
 |---|---:|

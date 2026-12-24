@@ -1,8 +1,8 @@
 # Paired host-to-host timings. Baseline C uses a different estimator.
-library(EGAnet.gpu)
+library(EGA.optimization)
 source("api.R")
 stopifnot(isTRUE(gpu_info()$kernels))
-clock=EGAnet.gpu:::.st_now
+clock=EGA.optimization:::.st_now
 for(spec in list(c(100,100,160),c(300,100,160),c(1000,100,80))){
  n=spec[1];p=spec[2];B=spec[3]
  for(seed in c(307,441)){

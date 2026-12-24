@@ -22,7 +22,7 @@ bootEGA_gpu(
   seed = NULL,
   verbose = TRUE,
   ...,
-  device = getOption("EGAnet.gpu.device", "cuda"),
+  device = getOption("EGA.optimization.device", "cuda"),
   rng = c("EGAnet", "torch", "bartlett"),
   louvain.rng = c("seed", "caller"),
   chunk = NULL,
@@ -43,7 +43,7 @@ numbers.}
 
 \item{chunk}{Number of replicates processed per device batch. The default
 (\code{NULL}) uses 1000, reduced for many variables so that one batch
-needs at most \code{getOption("EGAnet.gpu.memory", 2e9)} bytes of device
+needs at most \code{getOption("EGA.optimization.memory", 2e9)} bytes of device
 memory. Results do not depend on \code{chunk} with \code{rng = "EGAnet"}.}
 
 \item{precision}{\code{"egnet"} (default, \pkg{EGAnet}'s glasso stopping

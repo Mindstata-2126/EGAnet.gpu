@@ -1,6 +1,6 @@
 # Clean-room reimplementation of the graphical lasso kernel
 
-EGAnet.gpu 0.2.0 contained a graphical-lasso kernel (`egk_lasso`, `egk_lasinv1`,
+EGA.optimization 0.2.0 contained a graphical-lasso kernel (`egk_lasso`, `egk_lasinv1`,
 `egk_connect`, `egk_glasso`, the EBIC driver in `inst/kernels/egakernels.h`,
 the warp version `gw_*` / `k_ebicglasso_warp` in `inst/kernels/egakernels_cuda.cu`)
 that was a line-by-line translation of the Fortran of the CRAN package
@@ -76,7 +76,7 @@ decomposition with partial pivoting.
   wrapper in `src/egk_cpu.c` (output layout: `lik`, `E`, `net`,
   `info = (opt, lambda, gamma, criterion)`).
 * The old kernel was used only as a black box: an installed copy of
-  EGAnet.gpu 0.2.0 in a separate library for timing, and `glasso` itself
+  EGA.optimization 0.2.0 in a separate library for timing, and `glasso` itself
   through `EGAnet::EBICglasso.qgraph` / `glasso::glassopath` for the
   comparison tests.
 * Caveat for the record: the implementation was written by an AI model
@@ -99,7 +99,7 @@ decomposition with partial pivoting.
     iteration paths.
   * `"converged"` — the original design of the clean-room kernel: sweeps are
     repeated until the largest absolute change of any element of W is below
-    `tol` (default 1e-13, option `EGAnet.gpu.glasso.tol`, or `thr` if the user
+    `tol` (default 1e-13, option `EGA.optimization.glasso.tol`, or `thr` if the user
     gives it); each lasso is iterated until the largest coefficient change is
     below an inner tolerance that starts at 1e-4 and then follows 1e-2 × the
     previous sweep's change of W, down to `tol` (inexact inner solves far from

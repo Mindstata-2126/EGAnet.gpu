@@ -85,10 +85,10 @@ test_that("walktrap breaks ties exactly as igraph (equal weights, unweighted gra
 })
 
 test_that("default batch size respects the device memory budget", {
-  expect_identical(EGAnet.gpu:::.auto_chunk(12, 300, "cuda"), 1000L)
-  expect_identical(EGAnet.gpu:::.auto_chunk(200, 300, "cpu"), 1000L)
-  old <- options(EGAnet.gpu.memory = 1e8); on.exit(options(old), add = TRUE)
-  small <- EGAnet.gpu:::.auto_chunk(200, 300, "cuda")
+  expect_identical(EGA.optimization:::.auto_chunk(12, 300, "cuda"), 1000L)
+  expect_identical(EGA.optimization:::.auto_chunk(200, 300, "cpu"), 1000L)
+  old <- options(EGA.optimization.memory = 1e8); on.exit(options(old), add = TRUE)
+  small <- EGA.optimization:::.auto_chunk(200, 300, "cuda")
   expect_lt(small, 1000L)
   expect_gte(small, 1L)
 })

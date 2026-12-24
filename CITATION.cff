@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "Please cite the version you tested, the underlying EGAnet package and the methods used in your analysis."
-title: "EGA Stability Lab — checking dimensional stability and computational reproducibility"
+title: "EGA Optimization — checking dimensional stability and computational reproducibility"
 type: software
 authors:
   - name: "Mindstrata Group"
-version: "0.3.0.9000"
-date-released: 2026-12-20
+version: "0.3.0.9001"
+date-released: 2026-12-24
 license: AGPL-3.0-or-later
 
-repository-code: "https://github.com/Mindstata-2126/ega-stability-lab"
+repository-code: "https://github.com/Mindstata-2126/ega-optimization"

@@ -1,7 +1,7 @@
-Package: EGAnet.gpu
+Package: EGA.optimization
 Type: Package
 Title: Stability Checks and Accelerated Exploratory Graph Analysis
-Version: 0.3.0.9000
+Version: 0.3.0.9001
 Authors@R: c(
     person("Mindstrata Group", role = c("aut", "cre"), email = "24375347+kocmocgim@users.noreply.github.com"),
     person("Hudson", "Golino", role = "ctb", comment = "Author of the 'EGAnet' code ported here"),

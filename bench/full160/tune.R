@@ -1,8 +1,8 @@
 source("eq.R")
 # Compare the same CUDA code at different launch widths in a fresh Rscript.
-library(EGAnet.gpu)
+library(EGA.optimization)
 source("input.R")
-ns=asNamespace("EGAnet.gpu")
+ns=asNamespace("EGA.optimization")
 clock=get(".st_now",ns)
 stopifnot(isTRUE(gpu_info()$kernels))
 launch=get(".egpu_launch",ns)
@@ -15,7 +15,7 @@ tuned=function(p,kernel,args,kinds,out,nthreads,block=64L,ws=NULL){
  if(kernel=="k_walktrap") wt<<-wt+clock()-start
  z
 }
-assignInNamespace(".egpu_launch",tuned,ns="EGAnet.gpu")
+assignInNamespace(".egpu_launch",tuned,ns="EGA.optimization")
 run=function(B){
  set.seed(1)
  bootEGA_gpu(X,iter=B,type="resampling",seed=1,plot.itemStability=FALSE,verbose=FALSE,device="cuda",ncores=16L,louvain.rng="caller")

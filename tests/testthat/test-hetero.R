@@ -11,7 +11,7 @@ hz_data <- function(p, N, cats, seed) {
 }
 
 test_that("the glibc exp/log port equals libm bitwise on the CPU (when libm is that variant)", {
-  ns <- asNamespace("EGAnet.gpu")
+  ns <- asNamespace("EGA.optimization")
   skip_if_not(ns$.libm_matches(), "libm is not glibc's FMA variant: CPU/GPU mixing disabled")
   set.seed(1)
   x <- c(runif(2e4, -745, 710), runif(2e4, -1e-3, 1e-3), 0, -0, Inf, -Inf, 1024, -1024)
@@ -21,7 +21,7 @@ test_that("the glibc exp/log port equals libm bitwise on the CPU (when libm is t
 })
 
 test_that("CPU work-queue path (mode 0) equals the existing CPU kernels", {
-  ns <- asNamespace("EGAnet.gpu")
+  ns <- asNamespace("EGA.optimization")
   X0 <- hz_data(10, 200, 5, 2); X0[sample(length(X0), 20)] <- 99L
   B <- 30; idx <- matrix(sample.int(200, 200 * B, TRUE), 200)
   pr <- which(upper.tri(diag(10)), arr.ind = TRUE)
@@ -35,17 +35,17 @@ test_that("CPU work-queue path (mode 0) equals the existing CPU kernels", {
 })
 
 test_that("device = 'auto' without a usable split equals device = 'cpu'", {
-  old <- options(EGAnet.gpu.split = "never"); on.exit(options(old))
+  old <- options(EGA.optimization.split = "never"); on.exit(options(old))
   X <- hz_data(9, 150, 4, 3)
   a <- bootEGA_gpu(X, iter = 20, type = "resampling", seed = 1, device = "cpu", plot.itemStability = FALSE, verbose = FALSE)
   b <- bootEGA_gpu(X, iter = 20, type = "resampling", seed = 1, device = "auto", plot.itemStability = FALSE, verbose = FALSE)
   expect_identical(a$boot.wc, b$boot.wc); expect_identical(a$bootGraphs, b$bootGraphs)
-  expect_null(asNamespace("EGAnet.gpu")$.egpu_state$auto) # flag restored after the call
+  expect_null(asNamespace("EGA.optimization")$.egpu_state$auto) # flag restored after the call
 })
 
 test_that("GPU exp/log (glibc port) are bitwise libm's", {
   skip_if_not(cuda_ok(), "CUDA backend not available")
-  ns <- asNamespace("EGAnet.gpu")
+  ns <- asNamespace("EGA.optimization")
   skip_if_not(ns$.libm_matches())
   set.seed(2)
   x <- c(runif(1e5, -745, 710), runif(1e5, -750, -700), runif(1e4, -1e-3, 1e-3), 0, -Inf, Inf, 1024)
@@ -56,7 +56,7 @@ test_that("GPU exp/log (glibc port) are bitwise libm's", {
 
 test_that("GPU-only, CPU-only and split runs give identical polychorics and glasso", {
   skip_if_not(cuda_ok(), "CUDA backend not available")
-  ns <- asNamespace("EGAnet.gpu")
+  ns <- asNamespace("EGA.optimization")
   skip_if_not(ns$.libm_matches())
   for (cfg in list(c(8, 2), c(12, 5))) {
     p <- cfg[1]; N <- 300; B <- 40
@@ -77,8 +77,8 @@ test_that("GPU-only, CPU-only and split runs give identical polychorics and glas
 
 test_that("device = 'auto' with a forced split equals device = 'cpu' (bootEGA)", {
   skip_if_not(cuda_ok(), "CUDA backend not available")
-  skip_if_not(asNamespace("EGAnet.gpu")$.libm_matches())
-  old <- options(EGAnet.gpu.split = "always", EGAnet.gpu.dispatch_file = tempfile(fileext = ".rds"))
+  skip_if_not(asNamespace("EGA.optimization")$.libm_matches())
+  old <- options(EGA.optimization.split = "always", EGA.optimization.dispatch_file = tempfile(fileext = ".rds"))
   on.exit(options(old))
   X <- hz_data(10, 200, 5, 5)
   a <- bootEGA_gpu(X, iter = 24, type = "resampling", seed = 2, device = "cpu", plot.itemStability = FALSE, verbose = FALSE)

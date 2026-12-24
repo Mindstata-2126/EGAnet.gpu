@@ -15,7 +15,7 @@ EBICglasso_gpu(
   thr = 1e-04,
   maxit = 10000,
   backoff = FALSE,
-  device = getOption("EGAnet.gpu.device", "cuda"),
+  device = getOption("EGA.optimization.device", "cuda"),
   ncores = 1L,
   precision = c("egnet", "converged")
 )
@@ -45,7 +45,7 @@ change of the covariance estimate over a sweep is below \code{thr}
 times the average absolute off-diagonal element of \code{data}.
 \code{"converged"}: stop when the largest absolute change is below
 \code{thr} if it is supplied, otherwise
-\code{getOption("EGAnet.gpu.glasso.tol", 1e-13)}. See
+\code{getOption("EGA.optimization.glasso.tol", 1e-13)}. See
 \code{\link{EGA_gpu}}.}
 }
 \value{

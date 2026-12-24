@@ -37,11 +37,11 @@ test_that("per-lambda log-likelihoods and edge counts follow the reference paths
   for (d in devices()) for (nm in names(C)) {
     S <- array(P[[nm]], c(12, 12, 1))
     lam <- matrix(C[[nm]]$lambda)
-    r <- EGAnet.gpu:::.k_ebicglasso(S, 300, lam, device = d, precision = "converged")
+    r <- EGA.optimization:::.k_ebicglasso(S, 300, lam, device = d, precision = "converged")
     expect_lt(max(abs(r$lik[, 1] - C[[nm]]$loglik)), 1e-8)
     expect_identical(r$E[, 1], apply(C[[nm]]$wi, 3, function(K) sum(K != 0) / 2))
     expect_equal(unname(r$info["opt", 1]), which.min(C[[nm]]$ebic))
-    r <- EGAnet.gpu:::.k_ebicglasso(S, 300, lam, device = d)
+    r <- EGA.optimization:::.k_ebicglasso(S, 300, lam, device = d)
     expect_lt(max(abs(r$lik[, 1] - G[[nm]]$loglik)), 0.05)
     expect_gte(mean(r$E[, 1] == apply(G[[nm]]$wi, 3, function(K) sum(K != 0) / 2)), 0.95)
     expect_equal(unname(r$info["opt", 1]), which.min(G[[nm]]$ebic))
@@ -61,7 +61,7 @@ test_that("thr is honoured in both directions; penalize.diagonal is supported", 
     ac <- EBICglasso_gpu(P$four, n = 300, device = d, precision = "converged")
     lc <- EBICglasso_gpu(P$four, n = 300, thr = 1e-3, device = d, precision = "converged")
     expect_gt(max(abs(lc - ac)), 1e-8)                         # explicit thr: absolute tolerance
-    old <- options(EGAnet.gpu.glasso.tol = 1e-3)
+    old <- options(EGA.optimization.glasso.tol = 1e-3)
     expect_identical(EBICglasso_gpu(P$four, n = 300, device = d, precision = "converged"), lc)
     options(old)
     expect_lt(max(abs(EBICglasso_gpu(P$four, n = 300, penalize.diagonal = TRUE, device = d) -

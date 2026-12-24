@@ -1,4 +1,4 @@
-#' EGAnet.gpu: GPU-accelerated Exploratory Graph Analysis
+#' EGA.optimization: GPU-accelerated Exploratory Graph Analysis
 #'
 #' Drop-in replacements for the main \pkg{EGAnet} functions:
 #' \code{\link{EGA_gpu}}, \code{\link{bootEGA_gpu}} and \code{\link{UVA_gpu}}
@@ -8,7 +8,7 @@
 #' returned objects.
 #'
 #' The device is chosen with the \code{device} argument or the option
-#' \code{EGAnet.gpu.device} (\code{"cuda"} by default). Requesting
+#' \code{EGA.optimization.device} (\code{"cuda"} by default). Requesting
 #' \code{"cuda"} when no usable GPU is present is an error, never a silent
 #' switch to the CPU.
 #'
@@ -16,5 +16,5 @@
 #' sample size, item count, replicates, hardware and warm-up. See bench/compare.R.
 #'
 #' @keywords internal
-#' @useDynLib EGAnet.gpu, .registration = TRUE, .fixes = ""
+#' @useDynLib EGA.optimization, .registration = TRUE, .fixes = ""
 "_PACKAGE"

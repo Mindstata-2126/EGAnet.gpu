@@ -12,7 +12,7 @@ for(seed in c(307L,902L,1306L)){
  ref=vapply(1:160,function(i).Call(single,as.raw(a[,,i]),0L,0,n,p),numeric(p*p))
  for(t in c(1,2,4,8,16))stopifnot(identical(as.numeric(batch(a,t)),as.numeric(ref)))
  for(i in 1:10)for(t in sample(c(1,2,4,8,16))){
-  invisible(gc());a0=EGAnet.gpu:::.st_now();r=batch(a,t);sec=EGAnet.gpu:::.st_now()-a0
+  invisible(gc());a0=EGA.optimization:::.st_now();r=batch(a,t);sec=EGA.optimization:::.st_now()-a0
   stopifnot(identical(as.numeric(r),as.numeric(ref)))
   cat(seed,i,t,sec,"\n")
  }

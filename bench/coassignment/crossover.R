@@ -1,5 +1,5 @@
 source("pairs.R")
-clock=EGAnet.gpu:::.st_now
+clock=EGA.optimization:::.st_now
 for(spec in lapply(c(100,200,300,400,500,750,1000),function(p)c(p,10000))){
  p=spec[1];b=spec[2];set.seed(882)
  # Simulate labeled partitions, with 10% reassignments and 2% missing memberships.

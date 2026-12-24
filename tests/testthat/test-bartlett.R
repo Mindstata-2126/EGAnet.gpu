@@ -45,7 +45,7 @@ test_that("bartlett correlations have the moments of sample correlations", {
   N <- 50; B <- 20000
   mv <- EGAnet:::mvrnorm_precompute(cases = N, Sigma = S)
   seeds <- EGAnet:::reproducible_seeds(B, 42)
-  R <- EGAnet.gpu:::.bartlett_batch(seq_len(B), seeds, mv, N, 3, "cpu")
+  R <- EGA.optimization:::.bartlett_batch(seq_len(B), seeds, mv, N, 3, "cpu")
   for (ij in list(c(1, 2), c(1, 3), c(2, 3))) {
     r <- R[ij[1], ij[2], ]; rho <- S[ij[1], ij[2]]
     m_th <- rho * (1 - (1 - rho^2) / (2 * (N - 1)))           # Olkin-Pratt, O(1/N^2)

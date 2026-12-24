@@ -9,7 +9,7 @@
 #' @return Matrix or array of the same shape with wTO values.
 #' @export
 wto_gpu <- function(network, signed = TRUE, diagonal.zero = TRUE,
-                    device = getOption("EGAnet.gpu.device", "cuda")) {
+                    device = getOption("EGA.optimization.device", "cuda")) {
   device <- match.arg(device, c("cuda", "cpu"))
   .load_torch()
   if (device == "cuda" && !isTRUE(torch::cuda_is_available())) {
@@ -56,7 +56,7 @@ UVA_gpu <- function(
     cut.off = 0.25, reduce = TRUE,
     reduce.method = c("latent", "mean", "remove", "sum"),
     auto = TRUE, verbose = FALSE, ...,
-    device = getOption("EGAnet.gpu.device", "cuda"),
+    device = getOption("EGA.optimization.device", "cuda"),
     precision = c("egnet", "converged")
 ) {
   precision <- match.arg(precision)
@@ -77,7 +77,7 @@ UVA_gpu <- function(
                         precision = precision)
   if (!is.null(data) && is.null(network)) network <- ega_output$network
   key <- if (is.null(key)) dimnames(network)[[2]] else key
-  # option EGAnet.gpu.continuous = "egnet": EGAnet's own wto() (no torch)
+  # option EGA.optimization.continuous = "egnet": EGAnet's own wto() (no torch)
   wto_output <- abs(if (.egnet_dense(device)) EGAnet::wto(network) else wto_gpu(as.matrix(network), device = device))
   descriptives <- .ega_int("wto_descriptives")(wto_output)
   wto_indices <- descriptives$pairwise[descriptives$pairwise$wto >= cut.off, , drop = FALSE]

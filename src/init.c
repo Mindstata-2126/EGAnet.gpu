@@ -30,7 +30,9 @@ SEXP egpu_device_info(void);
 SEXP egk_het_polychoric(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP egk_het_ebicglasso(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 
+SEXP egk_pairs_cpu(SEXP, SEXP);
 static const R_CallMethodDef CallEntries[] = {
+  {"egk_pairs_cpu", (DL_FUNC) &egk_pairs_cpu, 2},
   {"egpu_init", (DL_FUNC) &egpu_init, 4},
   {"egpu_compile", (DL_FUNC) &egpu_compile, 2},
   {"egpu_load", (DL_FUNC) &egpu_load, 1},
@@ -61,7 +63,7 @@ static const R_CallMethodDef CallEntries[] = {
   {NULL, NULL, 0}
 };
 
-void R_init_EGAnet_gpu(DllInfo *dll) {
+void R_init_EGA_optimization(DllInfo *dll) {
   R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
   R_useDynamicSymbols(dll, FALSE);
 }

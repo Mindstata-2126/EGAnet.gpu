@@ -49,7 +49,7 @@ selftest <- function(quick = TRUE, device = c("auto", "cpu", "cuda"), verbose = 
   say <- function(...) if (verbose) message(...)
 
   # 1. installation -----------------------------------------------------------
-  say("EGAnet.gpu selftest: installation")
+  say("EGA.optimization selftest: installation")
   inst <- .selftest_install(device)
   run_dev <- device
   if (device == "cuda" && !isTRUE(inst$gpu_usable)) {
@@ -95,7 +95,7 @@ selftest <- function(quick = TRUE, device = c("auto", "cpu", "cuda"), verbose = 
 #' @export
 print.egpu_selftest <- function(x, ...) {
   i <- x$install
-  cat("EGAnet.gpu ", i$version, " selftest (EGAnet ", i$egnet_version, ", R ", i$r_version, ")\n", sep = "")
+  cat("EGA.optimization ", i$version, " selftest (EGAnet ", i$egnet_version, ", R ", i$r_version, ")\n", sep = "")
   cat(sprintf("  C library: %s; CPU: %s, %d threads, vector path %s; exp/log port = libm: %s\n",
               i$libc, i$isa, i$threads, i$simd, if (isTRUE(i$libm_matches)) "yes" else "no"))
   cat(sprintf("  GPU: %s\n", i$gpu_note))
@@ -143,7 +143,7 @@ print.egpu_selftest <- function(x, ...) {
       }
     }
   }
-  list(version = as.character(utils::packageVersion("EGAnet.gpu")),
+  list(version = as.character(utils::packageVersion("EGA.optimization")),
        egnet_version = as.character(utils::packageVersion("EGAnet")),
        r_version = paste(R.version$major, R.version$minor, sep = "."),
        libc = libc, isa = c("scalar", "avx2", "avx512")[ss[2] + 1L],

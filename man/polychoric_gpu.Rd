@@ -11,7 +11,7 @@ polychoric_gpu(
   empty.value = c("none", "point_five", "one_over"),
   precise = FALSE,
   tol = 1e-05,
-  device = getOption("EGAnet.gpu.device", "cuda"),
+  device = getOption("EGA.optimization.device", "cuda"),
   ncores = 1L
 )
 }

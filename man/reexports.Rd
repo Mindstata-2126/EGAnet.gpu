@@ -14,3 +14,4 @@ below to see their documentation.
 \describe{
   \item{EGAnet}{\code{\link[EGAnet:dimensionStability]{dimensionStability()}}, \code{\link[EGAnet:itemStability]{itemStability()}}}
 }}
+

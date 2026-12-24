@@ -61,7 +61,7 @@ test_that("TEFI kernel equals EGAnet::tefi", {
   E <- fx("ega")$ega; tf <- fx("uva")$tefi
   for (nm in names(tf)) {
     e <- E[[nm]]
-    v <- EGAnet.gpu:::.k_tefi(array(e$correlation, c(12, 12, 1)), matrix(as.numeric(e$wc)))
+    v <- EGA.optimization:::.k_tefi(array(e$correlation, c(12, 12, 1)), matrix(as.numeric(e$wc)))
     expect_equal(v, tf[[nm]], tolerance = 1e-12)
   }
 })

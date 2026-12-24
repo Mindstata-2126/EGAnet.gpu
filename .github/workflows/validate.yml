@@ -1,4 +1,4 @@
-name: Validate EGAnet.gpu
+name: Validate EGA.optimization
 on:
   pull_request:
   workflow_dispatch:

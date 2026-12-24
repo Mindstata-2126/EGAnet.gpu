@@ -16,7 +16,7 @@ UVA_gpu(
   auto = TRUE,
   verbose = FALSE,
   ...,
-  device = getOption("EGAnet.gpu.device", "cuda"),
+  device = getOption("EGA.optimization.device", "cuda"),
   precision = c("egnet", "converged")
 )
 }

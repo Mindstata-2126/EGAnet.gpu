@@ -1,5 +1,5 @@
-# Run from the repository root with EGAnet.gpu installed.
-suppressPackageStartupMessages({library(EGAnet);library(EGAnet.gpu)})
+# Run from the repository root with EGA.optimization installed.
+suppressPackageStartupMessages({library(EGAnet);library(EGA.optimization)})
 stopifnot(isTRUE(gpu_info()$kernels))
 source("adapter.R")
 sim_data <- function(p, N, seed = 1000L * p + N, cats = 5L) {
@@ -25,15 +25,15 @@ measure <- function(engine,method,n) {
     args$device <- if (engine=="CUDA") "cuda" else "cpu"
     args$ncores <- 16L
     args$louvain.rng <- "caller"
-    do.call(EGAnet.gpu::bootEGA_gpu,args)
+    do.call(EGA.optimization::bootEGA_gpu,args)
   }
 }
 canonical <- function(m) t(apply(m,1,function(row) match(row,unique(row))))
 elapsed <- function(expr) {
   invisible(gc())
-  start <- EGAnet.gpu:::.st_now()
+  start <- EGA.optimization:::.st_now()
   force(expr)
-  delta <- EGAnet.gpu:::.st_now()-start
+  delta <- EGA.optimization:::.st_now()-start
   stopifnot(delta>0)
   delta
 }

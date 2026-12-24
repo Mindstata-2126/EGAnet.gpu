@@ -221,7 +221,7 @@
   # (with device = "auto" and a CPU + GPU glasso split the batch runs in the
   # main thread instead: the split already uses every CPU thread)
   if (device == "cpu" && walk && uni.method == "louvain" && B >= 16L &&
-      isTRUE(getOption("EGAnet.gpu.overlap", TRUE)) && .het_plan("glasso", B, p)$mode == 0L) {
+      isTRUE(getOption("EGA.optimization.overlap", TRUE)) && .het_plan("glasso", B, p)$mode == 0L) {
     wait <- .glwt_async(R, n, ga, threads, TRUE, if (!is.null(ellipse$steps)) ellipse$steps else 4L)
     uni <- .unidimensional_batch(R, n, uni.method, ga, NULL, device, threads, ellipse)
     res <- wait()

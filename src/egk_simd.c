@@ -41,7 +41,7 @@
 /* Instruction set selection                                                  */
 /* ------------------------------------------------------------------------- */
 static int egk_isa_hw = -1;   /* best ISA the CPU and libm support */
-static int egk_isa_use = -1;  /* ISA in use (option EGAnet.gpu.simd) */
+static int egk_isa_use = -1;  /* ISA in use (option EGA.optimization.simd) */
 static int egk_isa_cap = 2;   /* cap from the option, also for the glasso helpers */
 
 EGK_T512 static int st512(void) {

@@ -109,10 +109,10 @@ gpu_info <- function() {
 
 .kernel_source <- function() {
   if (is.null(.egpu_state$source)) {
-    lm <- system.file("kernels", "egk_libm.h", package = "EGAnet.gpu")
-    h <- system.file("kernels", "egakernels.h", package = "EGAnet.gpu")
-    gl <- system.file("kernels", "egk_glasso.h", package = "EGAnet.gpu")
-    cu <- system.file("kernels", "egakernels_cuda.cu", package = "EGAnet.gpu")
+    lm <- system.file("kernels", "egk_libm.h", package = "EGA.optimization")
+    h <- system.file("kernels", "egakernels.h", package = "EGA.optimization")
+    gl <- system.file("kernels", "egk_glasso.h", package = "EGA.optimization")
+    cu <- system.file("kernels", "egakernels_cuda.cu", package = "EGA.optimization")
     if (!nzchar(lm) || !nzchar(h) || !nzchar(gl) || !nzchar(cu)) stop("kernel sources not found in the installed package", call. = FALSE)
     .egpu_state$source <- paste(c(readLines(lm, warn = FALSE), readLines(h, warn = FALSE),
                                   readLines(gl, warn = FALSE), readLines(cu, warn = FALSE)), collapse = "\n")
@@ -132,8 +132,8 @@ gpu_info <- function() {
 .walktrap_ws_bytes <- function(p) 16 + 25 * p^2 + 16 * p^2 + 400 * p + 4096
 
 # Compile (once per number of variables) and return the CUDA module.
-# Compiled images are cached on disk (tools::R_user_dir("EGAnet.gpu", "cache"),
-# or option EGAnet.gpu.cache_dir; FALSE disables), keyed by a hash of the kernel
+# Compiled images are cached on disk (tools::R_user_dir("EGA.optimization", "cache"),
+# or option EGA.optimization.cache_dir; FALSE disables), keyed by a hash of the kernel
 # source, compile options, device architecture and NVRTC version.
 .egpu_module <- function(p) {
   key <- paste0("p", p, if (.gpu_libm() == "cuda") "c")
@@ -144,7 +144,7 @@ gpu_info <- function() {
             if (.gpu_libm() == "cuda") "-DEGK_CUDA_LIBM",
             if (p > .GPU_LOCAL_MAXP) "-DEGK_GPU_WORKSPACE" else paste0("-DEGK_MAXP=", max(as.integer(p), 2L)))
   src <- .kernel_source()
-  cache_dir <- getOption("EGAnet.gpu.cache_dir", tools::R_user_dir("EGAnet.gpu", "cache"))
+  cache_dir <- getOption("EGA.optimization.cache_dir", tools::R_user_dir("EGA.optimization", "cache"))
   cache_file <- NULL
   if (!isFALSE(cache_dir)) {
     tag <- paste(c(src, base, arch, init[3:4]), collapse = "\r")
@@ -182,12 +182,12 @@ gpu_info <- function() {
   mod
 }
 
-# exp/log inside the GPU kernels (option EGAnet.gpu.gpu_libm):
+# exp/log inside the GPU kernels (option EGA.optimization.gpu_libm):
 #   "glibc" (default): a port of the GNU C Library's exp/log (FMA variants,
 #     inst/kernels/egk_libm.h), so that GPU results are bitwise equal to the
 #     CPU's on systems whose libm is that variant (see .libm_matches());
-#   "cuda": CUDA's own exp/log, the results of EGAnet.gpu <= 0.3.0 on the GPU.
-.gpu_libm <- function() match.arg(getOption("EGAnet.gpu.gpu_libm", "glibc"), c("glibc", "cuda"))
+#   "cuda": CUDA's own exp/log, the results of EGA.optimization <= 0.3.0 on the GPU.
+.gpu_libm <- function() match.arg(getOption("EGA.optimization.gpu_libm", "glibc"), c("glibc", "cuda"))
 
 # TRUE when the running libm's exp/log are bitwise those of egk_libm.h (checked
 # once per session on 2^20 arguments over all code paths): only then can CPU
@@ -229,21 +229,21 @@ gpu_info <- function() {
 }
 
 # Threads of the CPU kernels: all logical CPUs unless ncores is given (or the
-# option EGAnet.gpu.threads is set); results do not depend on the number.
+# option EGA.optimization.threads is set); results do not depend on the number.
 .cpu_threads <- function(ncores) {
   if (missing(ncores) || is.null(ncores)) {
-    ncores <- getOption("EGAnet.gpu.threads", max(1L, parallel::detectCores()))
+    ncores <- getOption("EGA.optimization.threads", max(1L, parallel::detectCores()))
   }
   as.integer(max(1L, ncores))
 }
 
-# CPU instruction set for the polychoric kernel: option EGAnet.gpu.simd =
+# CPU instruction set for the polychoric kernel: option EGA.optimization.simd =
 # "auto" (default: best available), "avx512", "avx2" or "scalar". All give
 # bitwise identical results; the SIMD paths are used only when the CPU has
 # FMA and the vector exp/log pass a self-test against the running libm.
 .simd_levels <- c(scalar = 0L, avx2 = 1L, avx512 = 2L)
 .simd_apply <- function() {
-  o <- getOption("EGAnet.gpu.simd", "auto")
+  o <- getOption("EGA.optimization.simd", "auto")
   w <- if (identical(o, "auto")) 99L else .simd_levels[[match.arg(o, names(.simd_levels))]]
   .Call(egk_simd_set, as.integer(w))
 }
@@ -290,7 +290,7 @@ gpu_info <- function() {
 #    (thr = 1e-4 by default; any user value is used as given).
 #  precision = "converged": run to the numerical solution -- largest change of
 #    W over a sweep below an absolute tolerance: thr if the user gave it,
-#    otherwise getOption("EGAnet.gpu.glasso.tol", 1e-13).
+#    otherwise getOption("EGA.optimization.glasso.tol", 1e-13).
 # Returns c(tol, rule) with rule 1 = relative, 0 = absolute.
 .glasso_precisions <- c("egnet", "converged")
 .glasso_rule <- function(precision = "egnet", thr = 1e-4, thr_given = FALSE) {
@@ -299,7 +299,7 @@ gpu_info <- function() {
     stop("'thr' must be a single positive number", call. = FALSE)
   }
   if (precision == "egnet") return(c(tol = as.double(thr), rule = 1))
-  tol <- if (isTRUE(thr_given)) thr else getOption("EGAnet.gpu.glasso.tol", 1e-13)
+  tol <- if (isTRUE(thr_given)) thr else getOption("EGA.optimization.glasso.tol", 1e-13)
   c(tol = as.double(tol), rule = 0)
 }
 

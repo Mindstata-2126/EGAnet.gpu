@@ -1,5 +1,5 @@
 # Run from fast/ against EGAnet bce5f9a and the released companion.
-library(EGAnet.gpu)
+library(EGA.optimization)
 source("api.R")
 set.seed(307)
 N=100L;p=100L;B=160L

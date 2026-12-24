@@ -1,4 +1,4 @@
-# EGA Stability Lab
+# EGA Optimization
 
 **Which questionnaire items keep measuring the same thing when you resample respondents?** This project helps researchers check the stability of dimensions, inspect which items stay together, and test whether a faster implementation changes their conclusions. It is an independent companion to [EGAnet](https://github.com/hfgolino/EGAnet).
 
@@ -10,7 +10,22 @@
 | Audit the full bootstrap against upstream EGAnet | [Full calculation](bench/full160/README.md) |
 | Examine open methods questions | [Research questions](Научные%20вопросы/README.md) |
 
-The existing R package still loads as `EGAnet.gpu` for compatibility. Most experiments are separate research scripts. A GPU is optional.
+Install the R package as `EGA.optimization`. Earlier releases used `EGAnet.gpu`. Existing function names such as `bootEGA_gpu` are retained. Use `device="cpu"` or `device="cuda"` explicitly. The experimental batch and strict wrappers remain separate research scripts.
+
+## New in the R package
+
+Use the same function on either device to see which items stay together across replications. With a fitted bootEGA object named `fit`:
+
+```r
+library(EGA.optimization)
+x <- as.matrix(fit$boot.wc)
+a <- coassignment(x, device="cpu", threads=16, denominator="all")
+# Optional on a CUDA machine
+b <- coassignment(x, device="cuda", denominator="all")
+stopifnot(identical(a,b))
+```
+
+The default denominator uses jointly observed assignments. Use `"all"` to match the [upstream comparison](bench/original/README.md). At 1,000 items and 10,000 synthetic partitions, repeated CUDA calls were 2.76x faster than a native 16-thread C baseline. For a single call, CPU avoids GPU startup costs. Existing R option prefixes change from `EGAnet.gpu.` to `EGA.optimization.`.
 
 ## What can I trust?
 
@@ -47,8 +62,8 @@ In 160 bootstrap samples of a synthetic questionnaire with 100 respondents and 1
 |---|---:|
 | EGAnet, sequential R loop | 722.9 ms |
 | EGAnet, 16 R workers | 97.8 ms |
-| EGAnet.gpu, 16 CPU threads | 88.6 ms |
-| EGAnet.gpu, RTX 5080 | 52.7 ms |
+| EGA.optimization, 16 CPU threads | 88.6 ms |
+| EGA.optimization, RTX 5080 | 52.7 ms |
 | Experimental C wrapper, 1 thread | 62.8 ms |
 | Experimental C wrapper, 16 threads | **16.6 ms** |
 
@@ -87,7 +102,7 @@ torch::install_torch()
 From the repository root, run `R CMD INSTALL .` and then in R:
 
 ```r
-library(EGAnet.gpu)
+library(EGA.optimization)
 X <- readRDS("tests/testthat/fixtures/data.rds")$data$four
 device <- "cpu"
 set.seed(1)

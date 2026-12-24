@@ -1,8 +1,8 @@
 source("eq.R")
 # Experiment only. All namespace changes are local to this Rscript process.
-library(EGAnet.gpu)
+library(EGA.optimization)
 source("input.R")
-ns <- asNamespace("EGAnet.gpu")
+ns <- asNamespace("EGA.optimization")
 clock <- get(".st_now",ns)
 stopifnot(isTRUE(gpu_info()$kernels))
 base_cor <- get(".auto_correlate_batch",ns)
@@ -12,10 +12,10 @@ launch <- function(p,kernel,args,kinds,out,nthreads,block=64L,ws=NULL){
  if(grepl("poly",kernel)) launches<<-launches+1L
  base_launch(p,kernel,args,kinds,out,nthreads,block,ws)
 }
-assignInNamespace(".egpu_launch",launch,ns="EGAnet.gpu")
+assignInNamespace(".egpu_launch",launch,ns="EGA.optimization")
 poly0=get(".k_poly_het",ns)
 poly1=function(...,mode){if(mode==1L) launches<<-launches+1L; poly0(...,mode=mode)}
-assignInNamespace(".k_poly_het",poly1,ns="EGAnet.gpu")
+assignInNamespace(".k_poly_het",poly1,ns="EGA.optimization")
 start=clock()
 pool=parallel::makePSOCKcluster(12)
 invisible(parallel::clusterEvalQ(pool,{loadNamespace("Matrix");NULL}))
@@ -49,8 +49,8 @@ run=function(mode,it){
 count=launches=pdtime=0
 invisible(run("cpu",20L));invisible(run("mixed",20L))
 ref=run("cpu",160L)
-assignInNamespace(".auto_correlate_batch",parallel_cor,ns="EGAnet.gpu")
-assignInNamespace(".ega_batch",cpu_core,ns="EGAnet.gpu")
+assignInNamespace(".auto_correlate_batch",parallel_cor,ns="EGA.optimization")
+assignInNamespace(".ega_batch",cpu_core,ns="EGA.optimization")
 for(i in 1:3)for(mode in if(i==2)c("cpu","mixed") else c("mixed","cpu")){
  count=launches=pdtime=0
  invisible(gc());start=clock();b=run(mode,160L);wall=clock()-start

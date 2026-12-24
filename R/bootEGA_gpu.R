@@ -60,7 +60,7 @@
 #'   numbers.
 #' @param chunk Number of replicates processed per device batch. The default
 #'   (\code{NULL}) uses 1000, reduced for many variables so that one batch
-#'   needs at most \code{getOption("EGAnet.gpu.memory", 2e9)} bytes of device
+#'   needs at most \code{getOption("EGA.optimization.memory", 2e9)} bytes of device
 #'   memory. Results do not depend on \code{chunk} with \code{rng = "EGAnet"}.
 #' @param precision \code{"egnet"} (default, \pkg{EGAnet}'s glasso stopping
 #'   rule with \code{thr = 1e-4}) or \code{"converged"}, see
@@ -88,7 +88,7 @@ bootEGA_gpu <- function(
     plot.typicalStructure = FALSE,
     seed = NULL, verbose = TRUE,
     ...,
-    device = getOption("EGAnet.gpu.device", "cuda"),
+    device = getOption("EGA.optimization.device", "cuda"),
     rng = c("EGAnet", "torch", "bartlett"), louvain.rng = c("seed", "caller"), chunk = NULL,
     precision = c("egnet", "converged")
 ) {
@@ -181,7 +181,7 @@ bootEGA_gpu <- function(
     boot_names <- variable_names
   }
   # continuous data on the CPU: torch (default, as previous versions) or
-  # EGAnet's own R code (option EGAnet.gpu.continuous = "egnet", see .egnet_dense)
+  # EGAnet's own R code (option EGA.optimization.continuous = "egnet", see .egnet_dense)
   dense_egnet <- .egnet_dense(device, rng)
   if (rng == "torch" || (type == "parametric" && !dense_egnet && rng != "bartlett")) .load_torch()
   if (!is.null(seed) && rng == "torch") torch::torch_manual_seed(as.integer(seed %% .Machine$integer.max))
@@ -265,7 +265,7 @@ bootEGA_gpu <- function(
 }
 
 # Default batch size: 1000 replicates, fewer when one batch would need more
-# than getOption("EGAnet.gpu.memory") bytes of device memory. Per replicate:
+# than getOption("EGA.optimization.memory") bytes of device memory. Per replicate:
 # generated data and its products (~3 N p doubles), correlations (~4 p^2),
 # the glasso scratch ((4 + 3 gammas) p^2 + 2 p doubles) and, for
 # p > 64, the walktrap workspace.
@@ -273,7 +273,7 @@ bootEGA_gpu <- function(
   if (device != "cuda") return(1000L)
   per <- 8 * (3 * n_cases * p + 15 * p^2 + 4 * p) + 16 * p +
     if (p > .GPU_LOCAL_MAXP) .walktrap_ws_bytes(p) else 0
-  budget <- getOption("EGAnet.gpu.memory", 2e9)
+  budget <- getOption("EGA.optimization.memory", 2e9)
   as.integer(max(1, min(1000, floor(budget / per))))
 }
 

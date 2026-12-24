@@ -20,7 +20,7 @@ polychoric_gpu <- function(data, na.data = c("pairwise", "listwise"),
                            empty.method = c("none", "zero", "all"),
                            empty.value = c("none", "point_five", "one_over"),
                            precise = FALSE, tol = 1e-5,
-                           device = getOption("EGAnet.gpu.device", "cuda"), ncores = 1L) {
+                           device = getOption("EGA.optimization.device", "cuda"), ncores = 1L) {
   na.data <- match.arg(na.data)
   empty.method <- match.arg(empty.method)
   if (is.character(empty.value)) empty.value <- match.arg(empty.value)
@@ -72,7 +72,7 @@ polychoric_gpu <- function(data, na.data = c("pairwise", "listwise"),
 #'   times the average absolute off-diagonal element of \code{data}.
 #'   \code{"converged"}: stop when the largest absolute change is below
 #'   \code{thr} if it is supplied, otherwise
-#'   \code{getOption("EGAnet.gpu.glasso.tol", 1e-13)}. See
+#'   \code{getOption("EGA.optimization.glasso.tol", 1e-13)}. See
 #'   \code{\link{EGA_gpu}}.
 #' @param backoff Apply EGAnet's gamma back-off (0.5, 0.25, 0) when a node is
 #'   left unconnected, as \code{EGAnet::EGA} does.
@@ -85,7 +85,7 @@ polychoric_gpu <- function(data, na.data = c("pairwise", "listwise"),
 EBICglasso_gpu <- function(data, n, gamma = 0.5, penalize.diagonal = FALSE, nlambda = 100,
                            lambda.min.ratio = 0.1, countDiagonal = FALSE, thr = 1e-4,
                            maxit = 1e4, backoff = FALSE,
-                           device = getOption("EGAnet.gpu.device", "cuda"), ncores = 1L,
+                           device = getOption("EGA.optimization.device", "cuda"), ncores = 1L,
                            precision = c("egnet", "converged")) {
   precision <- match.arg(precision)
   thr_given <- !missing(thr)
@@ -123,7 +123,7 @@ EBICglasso_gpu <- function(data, n, gamma = 0.5, penalize.diagonal = FALSE, nlam
 #' @param ncores CPU threads for \code{device = "cpu"}.
 #' @return Named membership vector, or p x B matrix.
 #' @export
-walktrap_gpu <- function(network, steps = 4, device = getOption("EGAnet.gpu.device", "cuda"),
+walktrap_gpu <- function(network, steps = 4, device = getOption("EGA.optimization.device", "cuda"),
                          ncores = 1L) {
   device <- .resolve_device(device)
   single <- length(dim(network)) == 2

@@ -1,5 +1,5 @@
 # Compare a batch of correlation matrices. No silent CPU fallback.
-suppressPackageStartupMessages(library(EGAnet.gpu))
+suppressPackageStartupMessages(library(EGA.optimization))
 stopifnot(isTRUE(gpu_info()$kernels))
 source("bench/full160/input.R")
 A <- aperm(array(X[sample.int(n,n*B,TRUE),],c(n,B,p)),c(1,3,2))

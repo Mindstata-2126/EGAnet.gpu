@@ -1,4 +1,4 @@
 library(testthat)
-library(EGAnet.gpu)
+library(EGA.optimization)
 
-test_check("EGAnet.gpu")
+test_check("EGA.optimization")
