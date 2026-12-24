@@ -1,0 +1,11 @@
+unique tables 25678 
+conditional checks 202 max probability residual 3.247402e-15 
+                   MAE            RMSE       max_error max_error_over_SD
+master 4.773432935e-11 1.204754401e-10 1.428301144e-09   1.094443144e-08
+cuda   5.348742650e-07 8.225182200e-07 5.764624884e-06   5.058608816e-05
+       pairs_below_SD
+master           4950
+cuda             4950
+         0%        2.5%         50%       97.5%        100% 
+0.085795944 0.110175573 0.140952340 0.163581889 0.179595887 
+max CPU vs CUDA 5.764438e-06 boundaries 0 

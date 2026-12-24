@@ -1,8 +1,29 @@
 # EGAnet.gpu
 
-**How fast can we run 1,000 bootstrap replications while keeping the same community assignments?** This experimental R package runs exploratory graph analysis on an NVIDIA GPU or a multicore CPU. It is a companion to [EGAnet](https://github.com/hfgolino/EGAnet). No changes to the upstream package are required.
+**How stable are the dimensions of a questionnaire when you resample respondents?** This experimental companion to [EGAnet](https://github.com/hfgolino/EGAnet) lets researchers repeat the analysis on a multicore CPU or an NVIDIA GPU and compare item assignments with the reference implementation.
 
-## First experiment
+[Try the package](#try-it) · [Run the C experiment](bench/binary-batch/README.md) · [Research questions](Научные%20вопросы/README.md)
+
+## Can we reuse identical tables?
+
+In 160 bootstrap samples of a synthetic questionnaire with 100 respondents and 100 binary items, **792,000 pairs of responses produced just 25,678 distinct ordered contingency tables**. With a fixed sample size and coding, those counts determine the tetrachoric estimate. A new C wrapper checks the counts before calling the [December 24 EGAnet estimator](https://github.com/hfgolino/EGAnet/commit/bce5f9a2c8c537f6d0792db62b4cf856daa275b6). It reuses exact matches within a batch.
+
+| Correlation stage | Warm median, 8 runs |
+|---|---:|
+| EGAnet, sequential R loop | 722.9 ms |
+| EGAnet, 16 R workers | 97.8 ms |
+| EGAnet.gpu, 16 CPU threads | 88.6 ms |
+| EGAnet.gpu, RTX 5080 | 52.7 ms |
+| Experimental C wrapper, 1 thread | 62.8 ms |
+| Experimental C wrapper, 16 threads | **16.6 ms** |
+
+On this workload the 16-thread wrapper was **43.5× as fast as the sequential loop and 5.9× as fast as the parallel R benchmark**. All 792,000 estimates matched the reference exactly. The wrapper lives in the experiment directory. Installing the package alone does not enable it. The numbers measure correlation estimation only.
+
+The CUDA path differed from the December 24 reference by at most 0.00000577. For each of 4,950 item pairs we divided the largest absolute discrepancy by that pair’s bootstrap standard deviation. The largest ratio was about **0.0051%**. A small coefficient difference could still affect a borderline community decision. [Methods and data](bench/binary-batch/README.md) · [Pairwise errors](bench/binary-batch/noise.csv)
+
+## Earlier end-to-end bootEGA experiment
+
+The following timings use EGAnet 2.4.1 and the December 18 development snapshot labeled 2.5.0. They predate the December 24 fixes. The binary-table optimization above does not apply to this five-category dataset.
 
 We used the same synthetic matrix for every run: 300 respondents, 12 five-category items, four correlated factors. We used seed 1, 1,000 replicates and three measured calls per cell. The table reports median elapsed seconds with a monotonic clock. Each engine also ran 20 warm-up replicates before timing.
 

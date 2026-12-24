@@ -1,0 +1,7 @@
+symmetric 2541 unique 22 
+cpu precise median 0.3851613 mean error 4.477615e-09 max 4.935746e-08 ratio 4.267882e-07 
+symmetric max abs error 1.625644e-08 
+cuda precise median 0.1676311 mean error 4.483584e-09 max 4.509084e-08 ratio 3.530507e-07 
+symmetric max abs error 1.625644e-08 
+sym max errors master gpu 2.442154e-10 3.853266e-06 
+min pair SD / abs difference 19767.31 
