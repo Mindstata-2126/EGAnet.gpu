@@ -1,6 +1,6 @@
 Package: EGAnet.gpu
 Type: Package
-Title: GPU-Accelerated Exploratory Graph Analysis, Drop-in for 'EGAnet'
+Title: Stability Checks and Accelerated Exploratory Graph Analysis
 Version: 0.3.0.9000
 Authors@R: c(
     person("Mindstrata Group", role = c("aut", "cre"), email = "24375347+kocmocgim@users.noreply.github.com"),

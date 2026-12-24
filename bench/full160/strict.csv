@@ -1,0 +1,10 @@
+"round","method","seconds","partitions","dimensions","masks","corr","network","stability","tefi","exact"
+1,"upstream",33.063,160,160,TRUE,0,0,0,0,TRUE
+1,"static",32.813,160,160,TRUE,0,0,0,0,TRUE
+1,"balanced",31.157,160,160,TRUE,0,0,0,0,TRUE
+2,"static",31.621,160,160,TRUE,0,0,0,0,TRUE
+2,"balanced",29.656,160,160,TRUE,0,0,0,0,TRUE
+2,"upstream",32.665,160,160,TRUE,0,0,0,0,TRUE
+3,"balanced",30.181,160,160,TRUE,0,0,0,0,TRUE
+3,"upstream",32.595,160,160,TRUE,0,0,0,0,TRUE
+3,"static",31.675,160,160,TRUE,0,0,0,0,TRUE

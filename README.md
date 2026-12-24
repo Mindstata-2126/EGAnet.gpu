@@ -1,8 +1,33 @@
-# EGAnet.gpu
+# EGA Stability Lab
 
-**How stable are the dimensions of a questionnaire when you resample respondents?** This experimental companion to [EGAnet](https://github.com/hfgolino/EGAnet) lets researchers repeat the analysis on a multicore CPU or an NVIDIA GPU and compare item assignments with the reference implementation.
+**Which questionnaire items keep measuring the same thing when you resample respondents?** This project helps researchers check the stability of dimensions, inspect which items stay together, and test whether a faster implementation changes their conclusions. It is an independent companion to [EGAnet](https://github.com/hfgolino/EGAnet).
 
-[Try the package](#try-it) · [Run the C experiment](bench/binary-batch/README.md) · [Research questions](Научные%20вопросы/README.md)
+| Goal | Start here |
+|---|---|
+| Check dimension counts and partitions on a CPU | [CPU example](examples/cpu/README.md) |
+| Compare repeated pairwise correlations using CUDA | [GPU example](examples/gpu/README.md) |
+| See which items are assigned to the same community | [Co-assignment matrix](bench/coassignment/README.md) |
+| Audit the full bootstrap against upstream EGAnet | [Full calculation](bench/full160/README.md) |
+| Examine open methods questions | [Research questions](Научные%20вопросы/README.md) |
+
+The existing R package still loads as `EGAnet.gpu` for compatibility. Most experiments are separate research scripts. A GPU is optional.
+
+## What can I trust?
+
+On one synthetic binary questionnaire with 100 respondents, 100 items and 160 bootstrap replicates, a reference-preserving CPU experiment produced **160 of 160 matching partitions** in each run. It took **30.18 s** versus **32.67 s** for upstream EGAnet in the same series. A separate hybrid experiment used CUDA to count joint responses and retained the upstream estimator and community detection. Its median was **30.77 s**, with matching outputs on the same workload.
+
+A faster experimental configuration took **12.98 s** but matched only **150 of 160 partitions**. Do not treat it as interchangeable with the upstream analysis. The measured acceleration of a single step does not transfer to the full method.
+
+[Installation](#try-it) · [Timings and accuracy checks](bench/full160/README.md) · [Numerical methods](CLEANROOM.md)
+
+## Where does the GPU help?
+For **co-assignment after bootstrapping**, our CUDA kernel processed 1,000 items across 10,000 synthetic partitions in 18.08 ms versus 54.40 ms on 16 CPU threads, with identical output. For 100 items the CPU won. [See the crossover](bench/coassignment/README.md).
+
+For **five-category correlation batches**, CUDA also beat the package CPU path in the tested workloads. [See the estimator comparison](bench/full160/README.md#five-category-correlation-study).
+
+
+Use the separate GPU exercises to measure your workload. In a profile of the original CUDA bootstrap, network estimation took 28.49 seconds of a 43.50-second call. The same stage took 2.93 seconds on the CPU. The project therefore evaluates devices separately for each stage, with a reference check before interpreting timings.
+
 
 ## New experiment · Shared reuse across threads
 
@@ -64,7 +89,7 @@ From the repository root, run `R CMD INSTALL .` and then in R:
 ```r
 library(EGAnet.gpu)
 X <- readRDS("tests/testthat/fixtures/data.rds")$data$four
-device <- if (isTRUE(gpu_info()$kernels)) "cuda" else "cpu"
+device <- "cpu"
 set.seed(1)
 b <- bootEGA_gpu(X, iter = 1000, type = "resampling", seed = 1,
                  device = device, ncores = 16, louvain.rng = "caller",

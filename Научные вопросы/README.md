@@ -35,3 +35,11 @@ Keep question IDs stable. Append a dated entry under the relevant question with 
 **Q01.** [Replicate 45](../bench/binary-batch/shared/trace.log) is a counterexample to inferring partition equivalence from coefficient equality. For the same synthetic 12-item dataset, seed 1 and 1,000 resamples, C16 gave identical correlations but different estimated networks and a 4-to-3 dimension change in replicate 45. The old and new wrappers gave the same trace. Test the regularization path, model selection and community algorithm separately before assigning cause. CPU and CUDA in the existing package instead differed at replicate 378, with unchanged dimension count.
 
 **Q02–Q03.** [Shared-table results](../bench/binary-batch/shared/README.md). The gain is large in a binary batch, but the full bootstrap does not favor replacing the default. Next vary prevalence and independent sample size, and measure cache occupancy and eviction pressure. Include a no-reuse control and report the CPU/GPU crossover separately for each computational stage.
+
+## Q05 · Which backend preserves the full solution on a difficult dataset?
+
+**Evidence, December 24.** In the [100-item binary bootstrap](../bench/full160/README.md), replacing correlations alone preserved 150 of 160 partitions. Reusing the upstream network and community stages restored all 160. Compare the regularization path and EBIC decisions before attributing the divergence to a single cause. Test independent seeds and less extreme ratios of respondents to items.
+
+## Q06 · How many repeated analyses justify GPU startup costs?
+
+**Evidence, December 24.** The [co-assignment experiment](../bench/coassignment/README.md) found a crossover between 200 and 300 items at 10,000 synthetic partitions. The GPU saved about 36 ms on a 1,000-item matrix. Next measure total session time including first compilation, and compare sparse and dense approaches on realistic partitions. Repeat on other devices before suggesting an automatic threshold.

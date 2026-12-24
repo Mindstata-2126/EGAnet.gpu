@@ -7,3 +7,4 @@
 ^[.]github$
 ^tests/testthat/fixtures/sessionInfo[.]txt$
 ^Научные вопросы$
+^examples$

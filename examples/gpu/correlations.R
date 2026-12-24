@@ -1,0 +1,12 @@
+# Compare a batch of correlation matrices. No silent CPU fallback.
+suppressPackageStartupMessages(library(EGAnet.gpu))
+stopifnot(isTRUE(gpu_info()$kernels))
+source("bench/full160/input.R")
+A <- aperm(array(X[sample.int(n,n*B,TRUE),],c(n,B,p)),c(1,3,2))
+gpu <- polychoric_gpu(A,device="cuda",ncores=16L)
+cpu <- polychoric_gpu(A,device="cpu",ncores=16L)
+ref <- vapply(seq_len(B),function(i) EGAnet::polychoric.matrix(A[,,i]),matrix(0,p,p))
+stopifnot(all(is.finite(gpu)), identical(dim(gpu),dim(ref)))
+cat("Pairs:", B*p*(p-1)/2,"\n")
+cat("Max absolute CUDA vs CPU difference:",max(abs(gpu-cpu)),"\n")
+cat("Max absolute CUDA vs upstream difference:",max(abs(gpu-ref)),"\n")

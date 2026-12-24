@@ -33,3 +33,23 @@ jobs:
           bash check.sh
           cd shared
           bash check.sh
+
+  strict-reference:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: github::hfgolino/EGAnet@bce5f9a2c8c537f6d0792db62b4cf856daa275b6
+      - run: R CMD INSTALL .
+      - run: bash bench/full160/check.sh test
+      - run: EGA_REPS=20 Rscript examples/cpu/stability.R
+      - run: Rscript -e 'invisible(parse("examples/gpu/correlations.R"))'
+      - run: bash bench/coassignment/check.sh
+      - run: Rscript -e 'for(f in list.files("bench", "[.]R$", full.names=TRUE, recursive=TRUE)) invisible(parse(f))'

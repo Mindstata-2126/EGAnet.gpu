@@ -1,0 +1,19 @@
+pool_start 0.9313869 
+ bootCorrs bootGraphs    boot.wc  boot.ndim       TEFI  stability 
+      TRUE       TRUE       TRUE       TRUE       TRUE       TRUE 
+mixed 1 5.40644 160 1.514656 1 TRUE 
+ bootCorrs bootGraphs    boot.wc  boot.ndim       TEFI  stability 
+      TRUE       TRUE       TRUE       TRUE       TRUE       TRUE 
+cpu 1 4.658062 160 1.330715 0 TRUE 
+ bootCorrs bootGraphs    boot.wc  boot.ndim       TEFI  stability 
+      TRUE       TRUE       TRUE       TRUE       TRUE       TRUE 
+cpu 2 4.547676 160 1.26487 0 TRUE 
+ bootCorrs bootGraphs    boot.wc  boot.ndim       TEFI  stability 
+      TRUE       TRUE       TRUE       TRUE       TRUE       TRUE 
+mixed 2 5.046528 160 1.386452 1 TRUE 
+ bootCorrs bootGraphs    boot.wc  boot.ndim       TEFI  stability 
+      TRUE       TRUE       TRUE       TRUE       TRUE       TRUE 
+mixed 3 5.066826 160 1.462851 1 TRUE 
+ bootCorrs bootGraphs    boot.wc  boot.ndim       TEFI  stability 
+      TRUE       TRUE       TRUE       TRUE       TRUE       TRUE 
+cpu 3 4.692135 160 1.291877 0 TRUE 
